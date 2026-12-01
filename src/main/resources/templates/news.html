@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>News | Finance</title>
+	<link rel="stylesheet" href="/css/workspace.css">
+	<link rel="stylesheet" href="/css/news.css">
+</head>
+<body>
+<main class="news-page">
+	<div th:replace="~{fragments/navigation :: workspaceNav('news')}"></div>
+	<header class="news-header">
+		<div>
+			<p class="news-eyebrow">Finance briefing</p>
+			<h1>News</h1>
+			<p>Worldwide financial coverage, recent conversations on X, and market-session briefings.</p>
+		</div>
+	</header>
+
+	<div class="news-digest-grid">
+		<section class="news-card news-stories" aria-labelledby="world-news-heading">
+			<div class="news-card-heading">
+				<div>
+					<h2 id="world-news-heading">Worldwide major outlets</h2>
+					<p class="news-section-status" th:attr="data-status=${news.worldwideNews.status}" th:text="${news.worldwideNews.message}">Source status</p>
+				</div>
+				<p class="news-timestamp" th:if="${news.worldwideNews.retrievedAt != null}">
+					Updated <time th:attr="datetime=${news.worldwideNews.retrievedAt}"
+						th:text="${#temporals.format(news.worldwideNews.retrievedAt.atZone(T(java.time.ZoneOffset).UTC), 'MMM d, yyyy h:mm a')} + ' UTC'">timestamp</time>
+				</p>
+			</div>
+			<ul class="news-list" th:if="${!news.worldwideNews.items.isEmpty()}">
+				<li class="news-item" th:each="article : ${news.worldwideNews.items}">
+					<h3><a th:href="${article.sourceUrl}" th:text="${article.headline}" target="_blank" rel="noopener noreferrer">Headline</a></h3>
+					<p class="news-summary" th:if="${article.summary != null}" th:text="${article.summary}">Summary</p>
+					<p class="news-item-meta">
+						<span th:text="${article.publisher}">Publisher</span>
+						<time th:attr="datetime=${article.publishedAt}"
+							th:text="${#temporals.format(article.publishedAt.atZone(T(java.time.ZoneOffset).UTC), 'MMM d, yyyy h:mm a')} + ' UTC'">Publication time</time>
+					</p>
+					<form class="news-like-form" action="/news/vote" method="post">
+						<input type="hidden" name="articleUrl" th:value="${article.sourceUrl}">
+						<input type="hidden" name="liked" th:value="${!article.likedByCurrentUser}">
+						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+						<button class="news-like-button" type="submit"
+							th:attr="aria-pressed=${article.likedByCurrentUser},
+								aria-label=${(article.likedByCurrentUser ? 'Unlike ' : 'Like ') + article.headline + ' (' + article.likeCount + ' likes)' }">
+							<span th:text="${article.likedByCurrentUser ? 'Unlike' : 'Like'}">Like</span>
+							<span class="news-like-count" th:text="${article.likeCount}">0</span>
+						</button>
+					</form>
+				</li>
+			</ul>
+		</section>
+
+		<section class="news-card news-topics" aria-labelledby="x-topics-heading">
+			<div class="news-card-heading">
+				<div>
+					<h2 id="x-topics-heading">Finance topics on X</h2>
+					<p class="news-section-status" th:attr="data-status=${news.xTopics.status}" th:text="${news.xTopics.message}">Source status</p>
+				</div>
+				<p class="news-timestamp" th:if="${news.xTopics.retrievedAt != null}">
+					Updated <time th:attr="datetime=${news.xTopics.retrievedAt}"
+						th:text="${#temporals.format(news.xTopics.retrievedAt.atZone(T(java.time.ZoneOffset).UTC), 'MMM d, yyyy h:mm a')} + ' UTC'">timestamp</time>
+				</p>
+			</div>
+			<ul class="news-list" th:if="${!news.xTopics.items.isEmpty()}">
+				<li class="news-item news-topic" th:each="topic : ${news.xTopics.items}">
+					<div>
+						<h3 th:text="${topic.topic}">Topic</h3>
+						<p class="news-item-meta">
+							<span th:text="${topic.postCount + ' posts'}">Post count</span>
+							<time th:attr="datetime=${topic.latestActivityAt}"
+								th:text="${#temporals.format(topic.latestActivityAt.atZone(T(java.time.ZoneOffset).UTC), 'MMM d, yyyy h:mm a')} + ' UTC'">Latest activity</time>
+						</p>
+					</div>
+					<a class="news-source-link" th:href="${topic.samplePostUrl}" target="_blank" rel="noopener noreferrer">View on X</a>
+				</li>
+			</ul>
+		</section>
+
+	</div>
+
+	<section class="news-market" aria-labelledby="market-briefings-heading">
+		<div class="news-market-heading">
+			<div>
+				<p class="news-eyebrow">Session outlooks</p>
+				<h2 id="market-briefings-heading">Market briefings</h2>
+				<p>Pre-market outlooks and closing recaps</p>
+			</div>
+		</div>
+		<div class="news-market-grid">
+			<section class="news-card news-card-secondary" aria-labelledby="premarket-heading">
+				<div class="news-card-heading">
+					<div>
+						<h3 id="premarket-heading">Before the opening bell</h3>
+						<p class="news-section-status" th:attr="data-status=${news.preMarket.status}" th:text="${news.preMarket.message}">Market briefing status</p>
+					</div>
+					<p class="news-timestamp" th:if="${news.preMarket.retrievedAt != null}">
+						Updated <time th:attr="datetime=${news.preMarket.retrievedAt}"
+							th:text="${#temporals.format(news.preMarket.retrievedAt.atZone(T(java.time.ZoneOffset).UTC), 'MMM d, yyyy h:mm a')} + ' UTC'">timestamp</time>
+					</p>
+				</div>
+				<ul class="news-list" th:if="${!news.preMarket.items.isEmpty()}">
+					<li class="news-item" th:each="entry : ${news.preMarket.items}">
+						<h3><span th:text="${entry.companyName}">Company</span> <span class="news-ticker" th:text="${entry.ticker}">TICKER</span></h3>
+						<p><strong th:text="${entry.exchange}">Exchange</strong> · <span th:text="${entry.direction}">Direction</span></p>
+						<p th:text="${entry.rationale}">Rationale</p>
+						<p class="news-item-meta" th:if="${entry.confidence != null}" th:text="${'Confidence: ' + entry.confidence}">Confidence</p>
+					</li>
+				</ul>
+			</section>
+
+			<section class="news-card news-card-secondary" aria-labelledby="closing-heading">
+				<div class="news-card-heading">
+					<div>
+						<h3 id="closing-heading">Market close recap</h3>
+						<p class="news-section-status" th:attr="data-status=${news.closing.status}" th:text="${news.closing.message}">Market briefing status</p>
+					</div>
+					<p class="news-timestamp" th:if="${news.closing.retrievedAt != null}">
+						Updated <time th:attr="datetime=${news.closing.retrievedAt}"
+							th:text="${#temporals.format(news.closing.retrievedAt.atZone(T(java.time.ZoneOffset).UTC), 'MMM d, yyyy h:mm a')} + ' UTC'">timestamp</time>
+					</p>
+				</div>
+				<ul class="news-list" th:if="${!news.closing.items.isEmpty()}">
+					<li class="news-item" th:each="entry : ${news.closing.items}">
+						<h3><span th:text="${entry.companyName}">Company</span> <span class="news-ticker" th:text="${entry.ticker}">TICKER</span></h3>
+						<p><strong th:text="${entry.exchange}">Exchange</strong> · <span th:text="${entry.outcome}">Outcome</span></p>
+						<p th:if="${entry.actualChangePercent != null}" th:text="${'Session change: ' + entry.actualChangePercent + '%'}">Session change</p>
+						<p th:text="${entry.rationale}">Market event and result</p>
+						<a class="news-source-link" th:if="${entry.sourceUrl != null}" th:href="${entry.sourceUrl}" th:text="${entry.sourceName}" target="_blank" rel="noopener noreferrer">Source</a>
+					</li>
+				</ul>
+			</section>
+		</div>
+	</section>
+</main>
+</body>
+</html>

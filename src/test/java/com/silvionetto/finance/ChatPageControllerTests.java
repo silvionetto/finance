@@ -141,5 +141,8 @@ class ChatPageControllerTests {
 		assertThat(template, containsString("action=\"/logout\""));
 		assertThat(template, containsString("th:name=\"${_csrf.parameterName}\""));
 		assertThat(template, containsString("aria-current"));
+		assertThat(template, containsString("href=\"/news\" th:attr=\"aria-current=${activePage == 'news' ? 'page' : null}\">News</a>"));
+		org.assertj.core.api.Assertions.assertThat(template.lines().filter(line -> line.contains("href=\"/news\"")).count())
+			.isEqualTo(2);
 	}
 }

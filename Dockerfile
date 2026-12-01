@@ -19,4 +19,4 @@ COPY --from=build /workspace/build/libs/finance-*.jar /app/app.jar
 EXPOSE 8080
 USER spring
 
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "--enable-native-access=ALL-UNNAMED", "-jar", "/app/app.jar"]

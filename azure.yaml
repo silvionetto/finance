@@ -6,5 +6,7 @@ services:
   finance:
     project: .
     host: appservice
+    language: docker
     docker:
       path: ./Dockerfile
+      registry: ${AZURE_CONTAINER_REGISTRY_ENDPOINT}

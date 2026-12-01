@@ -69,6 +69,27 @@ class WatchlistServiceTests {
 	}
 
 	@Test
+	void addsCmig4UsingCatalogNameWhenBrapiProfileOmitsCompanyName() {
+		Fixture fixture = new Fixture();
+		String companyName = "Cemig (Companhia Energética de Minas Gerais S.A.)";
+		when(fixture.authenticatedUserContext.requireCurrentUsername()).thenReturn(USERNAME);
+		when(fixture.tickerLookupTool.canonicalizeSymbol("CMIG4")).thenReturn("CMIG4");
+		when(fixture.companyProfileService.findProfile("CMIG4")).thenReturn(Optional.of(
+			new CompanyProfile(null, "B3", DESCRIPTION, "Utilities", "Electric Utilities", "Brazil", null)
+		));
+		when(fixture.companyTickerCatalog.findByTickerSymbol("CMIG4")).thenReturn(Optional.of(
+			new CompanyTickerCatalog.CompanyTickerEntry(companyName, "CMIG4", "B3")
+		));
+		when(fixture.repository.save(eq(USERNAME), eq("CMIG4"), eq(companyName), eq(DESCRIPTION), any()))
+			.thenReturn(entry("CMIG4", companyName, DESCRIPTION));
+
+		WatchlistEntry result = fixture.service.addToWatchlist("CMIG4");
+
+		assertThat(result.companyName()).isEqualTo(companyName);
+		verify(fixture.repository).save(eq(USERNAME), eq("CMIG4"), eq(companyName), eq(DESCRIPTION), any());
+	}
+
+	@Test
 	void refusesToAddWhenCompanyDescriptionIsMissing() {
 		Fixture fixture = new Fixture();
 		when(fixture.authenticatedUserContext.requireCurrentUsername()).thenReturn(USERNAME);

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="_csrf" th:content="${_csrf.token}">
+	<meta name="_csrf_header" th:content="${_csrf.headerName}">
+	<title>Finance News</title>
+	<link rel="stylesheet" href="/css/workspace.css">
+	<style>
+		:root { color-scheme: light; font-family: system-ui, sans-serif; }
+		body { margin: 0; background: #f5f7fb; color: #1f2937; }
+		main {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 1.5rem;
+			min-height: 100dvh;
+			box-sizing: border-box;
+		}
+		.news-shell { display: grid; gap: 1.5rem; }
+		.card {
+			background: #ffffff;
+			border-radius: 18px;
+			box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+			padding: 1.5rem;
+		}
+		.news-header h1 { margin: 0; }
+		.news-header p { margin: 0.5rem 0 0; color: #64748b; }
+		.empty-state {
+			display: grid;
+			place-items: center;
+			min-height: 22rem;
+			border: 1px dashed #cbd5e1;
+			border-radius: 14px;
+			text-align: center;
+			color: #64748b;
+		}
+		.empty-state h2 { margin: 0 0 0.5rem; color: #172033; }
+		.empty-state p { margin: 0; }
+	</style>
+</head>
+<body>
+<main>
+	<div th:replace="~{fragments/navigation :: workspaceNav('news')}"></div>
+	<section class="news-shell">
+		<header class="card news-header">
+			<h1>Market News</h1>
+			<p>Latest financial headlines and market updates.</p>
+		</header>
+		<div class="card">
+			<div class="empty-state">
+				<div>
+					<h2>No news yet</h2>
+					<p>News content will appear here.</p>
+				</div>
+			</div>
+		</div>
+	</section>
+</main>
+</body>
+</html>

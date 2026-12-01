@@ -30,6 +30,24 @@ class ChatPageControllerTests {
 	}
 
 	@Test
+	void newsPageUsesNewsTemplate() {
+		assertTrue(new NewsPageController().newsPage().equals("news"));
+	}
+
+	@Test
+	void newsTemplateUsesWorkspaceNavigation() throws Exception {
+		String template = StreamUtils.copyToString(
+			new ClassPathResource("templates/news.html").getInputStream(),
+			StandardCharsets.UTF_8
+		);
+
+		assertThat(template, containsString("Market News"));
+		assertThat(template, containsString("fragments/navigation"));
+		assertThat(template, containsString("workspaceNav('news')"));
+		assertThat(template, containsString("workspace.css"));
+	}
+
+	@Test
 	void loginTemplateUsesGoogleAuthorization() throws Exception {
 		String template = StreamUtils.copyToString(
 			new ClassPathResource("templates/login.html").getInputStream(),
@@ -141,5 +159,8 @@ class ChatPageControllerTests {
 		assertThat(template, containsString("action=\"/logout\""));
 		assertThat(template, containsString("th:name=\"${_csrf.parameterName}\""));
 		assertThat(template, containsString("aria-current"));
+		assertThat(template, containsString("href=\"/news\""));
+		assertThat(template, containsString("activePage == 'news'"));
+		assertThat(template, containsString(">News</a>"));
 	}
 }

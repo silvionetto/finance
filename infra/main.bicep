@@ -27,8 +27,8 @@ param brapiApiToken string = ''
 @secure()
 param euronextAuthKey string = ''
 
-param openAiBaseUrl string = 'https://api.openai.com/v1'
-param openAiModel string = 'gpt-4o-mini'
+param openAiBaseUrl string = 'https://silvionetto-openai.openai.azure.com/openai/v1/'
+param openAiModel string = 'gpt-5.4'
 param postgresSkuName string = 'Standard_B1ms'
 param postgresTier string = 'Burstable'
 param postgresVersion string = '16'
@@ -132,6 +132,15 @@ resource postgresServer 'Microsoft.DBforPostgreSQL/flexibleServers@2022-12-01' =
     highAvailability: {
       mode: 'Disabled'
     }
+  }
+}
+
+resource postgresExtensions 'Microsoft.DBforPostgreSQL/flexibleServers/configurations@2022-12-01' = {
+  parent: postgresServer
+  name: 'azure.extensions'
+  properties: {
+    source: 'user-override'
+    value: 'vector,hstore,uuid-ossp'
   }
 }
 
@@ -242,6 +251,10 @@ resource webApp 'Microsoft.Web/sites@2022-09-01' = {
           value: openAiBaseUrl
         }
         {
+          name: 'OPENAI_MICROSOFT_FOUNDRY'
+          value: 'true'
+        }
+        {
           name: 'OPENAI_MODEL'
           value: openAiModel
         }
@@ -326,6 +339,7 @@ output APPLICATION_URL string = 'https://${webApp.properties.defaultHostName}'
 output APP_SERVICE_NAME string = webApp.name
 output APP_SERVICE_PRINCIPAL_ID string = webApp.identity.principalId
 output CONTAINER_REGISTRY_ENDPOINT string = containerRegistry.properties.loginServer
+output AZURE_CONTAINER_REGISTRY_ENDPOINT string = containerRegistry.properties.loginServer
 output KEY_VAULT_NAME string = keyVault.name
 output POSTGRES_HOST string = '${postgresServer.name}.postgres.database.azure.com'
 output POSTGRES_DATABASE_NAME string = postgresDatabase.name

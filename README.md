@@ -47,6 +47,7 @@ Environment variables can override the AI settings:
 - `OPENAI_API_KEY`
 - `AZURE_OPENAI_API_KEY`
 - `OPENAI_BASE_URL`
+- `OPENAI_MICROSOFT_FOUNDRY`
 - `OPENAI_MODEL`
 - `SPRING_DATASOURCE_URL`
 - `SPRING_DATASOURCE_USERNAME`
@@ -67,6 +68,8 @@ The current defaults are:
 - Database user/password: `finance` / `finance`
 
 For a local or alternate OpenAI-compatible provider, set `OPENAI_BASE_URL` and `OPENAI_MODEL` to match that service.
+
+For Microsoft Foundry's Azure OpenAI-compatible v1 API, use the resource endpoint ending in `/openai/v1/`, set `OPENAI_MICROSOFT_FOUNDRY=true`, and set `OPENAI_MODEL` to the model deployment name (not just a catalog model ID). This project uses the `gpt-5.4` deployment. The Foundry project endpoint is for project-scoped Foundry APIs; use the Azure OpenAI-compatible endpoint for this Spring AI OpenAI client.
 
 ### Google sign-in
 
